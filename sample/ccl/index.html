@@ -37,10 +37,14 @@ h2{font-family:var(--display);font-weight:500;font-size:22px;margin:0 0 24px}
 @media (max-width:480px){.head{grid-template-columns:96px minmax(0,1fr)}.txt p{font-size:18px}}
 .pages{display:grid;gap:10px;margin:0 -4px}
 .pages img{width:100%;height:auto;display:block;border-radius:4px;background:#0006}
-.spread{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:4px}
-.spread img{width:100%;min-width:0}
-.hint{display:none;font-family:var(--display);color:var(--muted);font-size:13px;text-align:center;margin:2px 0 0}
-@media (max-width:600px){.spread img{width:200%;max-width:none}.hint{display:block}}
+.spread{position:relative;display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:4px;overflow:hidden}
+.spread img{width:100%}
+.spread .tag{position:absolute;right:8px;bottom:8px;background:var(--pink);color:#fff;font-family:var(--display);font-size:13px;padding:5px 11px;border-radius:999px;box-shadow:0 2px 10px #0008}
+.zoom{position:fixed;inset:0;z-index:30;background:#000;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.zoom img{display:block;height:100vh;height:100dvh;width:auto;max-width:none}
+.zoom .x{position:fixed;top:max(12px,env(safe-area-inset-top,0px));right:12px;z-index:31;background:#000b;color:#fff;border:1px solid #fff6;border-radius:999px;font:inherit;font-family:var(--display);font-size:15px;padding:8px 16px;cursor:pointer}
+.zoom .tip{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#000b;color:#fff;font-family:var(--display);font-size:13px;padding:6px 14px;border-radius:999px;pointer-events:none;white-space:nowrap}
+@media (min-aspect-ratio:4/3){.zoom img{height:auto;width:100vw}.zoom .tip{display:none}}
 </style>
 </head>
 <body>
@@ -57,17 +61,21 @@ h2{font-family:var(--display);font-weight:500;font-size:22px;margin:0 0 24px}
 <img src="04.jpg" alt="หน้า 4" width="1075" height="1512" loading="lazy">
 <img src="05.jpg" alt="หน้า 5" width="1075" height="1512" loading="lazy">
 <img src="06.jpg" alt="หน้า 6" width="1075" height="1512" loading="lazy">
-<div class="spread"><img src="07.jpg" alt="หน้า 7-8 (หน้าคู่)" width="2150" height="1512" loading="lazy"></div><p class="hint">← เลื่อนซ้ายขวาเพื่อดูหน้าคู่ →</p>
+<button class="spread" type="button" id="sp" aria-label="หน้า 7-8 หน้าคู่ แตะเพื่อขยาย"><img src="07.jpg" alt="หน้า 7-8 (หน้าคู่)" width="2150" height="1512" loading="lazy"><span class="tag">หน้าคู่ · แตะเพื่อขยาย</span></button>
 <img src="08.jpg" alt="หน้า 8" width="1075" height="1512" loading="lazy">
 <img src="09.jpg" alt="หน้า 9" width="1075" height="1512" loading="lazy">
 <img src="10.jpg" alt="หน้า 10" width="1075" height="1512" loading="lazy">
 </div>
 <div class="end"><p>อ่านต่อในเล่ม</p><b>Cosplay Complex Live · 250 บาท</b><p style="margin-top:6px">สั่งได้ในหน้าพรีออเดอร์</p><a class="btn" href="/preorder/">สั่งซื้อ</a></div>
 </div>
+<div class="zoom" id="zm" hidden><button class="x" id="zx" type="button">ปิด ✕</button><img src="07.jpg" alt="หน้า 7-8 (หน้าคู่) ขนาดใหญ่"><div class="tip">← เลื่อนซ้ายขวา หรือหมุนจอแนวนอน →</div></div>
 <script>
 let ok=false;try{ok=localStorage.getItem("r8-age")==="1"}catch(e){}
 if(ok)document.getElementById("gate").hidden=true;
 document.getElementById("gate-ok").addEventListener("click",()=>{document.getElementById("gate").hidden=true;try{localStorage.setItem("r8-age","1")}catch(e){}});
+const zm=document.getElementById("zm");
+document.getElementById("sp").addEventListener("click",()=>{zm.hidden=false;zm.scrollLeft=0;document.body.style.overflow="hidden"});
+document.getElementById("zx").addEventListener("click",()=>{zm.hidden=true;document.body.style.overflow=""});
 </script>
 </body>
 </html>
