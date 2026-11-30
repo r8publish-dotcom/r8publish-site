@@ -261,7 +261,7 @@ async function cardBlob(){try{await document.fonts.ready}catch(_){}return new Pr
   x.fillStyle="#ffffff";x.font="18px 'IBM Plex Sans Thai', sans-serif";x.fillText("สแกนจ่ายด้วยพร้อมเพย์",W/2,68);
   x.fillStyle="#000";const ox=60,oy=110;for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect(ox+k*cell,oy+r*cell,cell,cell);
   x.fillStyle="#f02585";x.font="600 40px Mitr, sans-serif";x.fillText(baht(amt)+" บาท",W/2,oy+qs+60);
-  x.fillStyle="#333";x.font="20px 'IBM Plex Sans Thai', sans-serif";x.fillText("พร้อมเพย์ 086-678-6170 · นายไตรเทพ ขวัญเมือง",W/2,oy+qs+100);
+  x.fillStyle="#333";x.font="20px 'IBM Plex Sans Thai', sans-serif";x.fillText("กสิกรไทย 075-1-19354-8 · นายไตรเทพ ขวัญเมือง",W/2,oy+qs+100);
   x.fillText("รหัสออเดอร์ "+(code||""),W/2,oy+qs+132);
   c.toBlob(b=>res(b),"image/png")})}
 document.getElementById("sh-save").addEventListener("click",async e=>{
