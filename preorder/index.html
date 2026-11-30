@@ -335,7 +335,8 @@ const SERIES=[
   {n:"Honor and Passion",sub:"2 เล่มจบ · เรื่อง Lilith · ภาพ Gergoth",t:"novel",img:"hp",ids:["BK-HP1","BK-HP2"]},
   {n:"Cosplay Complex",sub:"ฉบับนิยาย · เรื่อง Lilith · ภาพ 9LiKiN@DyedFlowers",t:"novel",img:"cc",ids:["BK-CC"]},
   {n:"Elsia The Princess Elf",sub:"เล่มเดียวจบ · เรื่อง Lilith · ภาพ Gergoth",t:"novel",img:"elf",ids:["BK-ELF"]},
-  {n:"Wish of the Star",sub:"ความปรารถนาจากดวงดาว · Blue Archive fanbook · IvrY",t:"manga",img:"wish",ids:["BK-WISH"]}
+  {n:"Wish of the Star",sub:"ความปรารถนาจากดวงดาว · Blue Archive fanbook · IvrY",t:"manga",img:"wish",ids:["BK-WISH"]},
+  {n:"Girl Hunter's Diary",sub:"เรื่อง/ภาพ Nera Studio",t:"manga",img:"ghd",ids:["BK-GHD"]}
 ];
 {const inS=new Set(SERIES.flatMap(s=>s.ids));for(const b of BOOKS2)if(!inS.has(b.id))SERIES.push({n:b.n,t:b.t,ids:[b.id]})}
 const volName=(s,id)=>{const n=(BY[id]||{}).n||id;if(s.ids.length===1)return "1 เล่ม";const m=n.match(/เล่ม\s*\d+.*$/);return m?m[0]:"เล่ม "+(s.ids.indexOf(id)+1)};
