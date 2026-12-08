@@ -13,6 +13,7 @@
 .stack .dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.4)}.stack .dots i.on{background:#fff}
 @media (prefers-reduced-motion:reduce){.stack img{transition:none}}
 .bonus{display:block;margin:0 0 22px;border-radius:12px;overflow:hidden;line-height:0}.bonus img{width:100%;height:auto;display:block}
+.sign{display:flex;gap:10px;align-items:flex-start;margin:4px 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;cursor:pointer;font-size:15px;line-height:1.45}.sign input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--pink);flex:none}.sign .sub{font-size:13px;color:var(--muted)}
 </style>
 <title>ร้านอาแปะ พรีออเดอร์</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -246,6 +247,7 @@ tr.sum td{border-bottom:none;font-family:var(--display);font-size:20px;padding-t
         </div></div></li>
       <li><span>กดปุ่มด้านล่าง ฟอร์มจะเติมรายการ ยอดเงิน และรหัสออเดอร์ไว้ให้แล้ว กรอกชื่อ ที่อยู่ และเวลาที่โอนต่อได้เลย</span></li>
     </ol>
+    <label class="sign"><input type="checkbox" id="sh-sign"><span><b>ขอลายเซ็นนักเขียน นักวาด</b> <small>(ฟรี)</small><br><span class="sub">ได้เฉพาะเล่มใหม่ล่าสุดที่ออกเท่านั้น</span></span></label>
     <a class="formbtn" id="sh-form" href="#" target="_blank" rel="noopener">ไปกรอกฟอร์มยืนยันการสั่ง</a>
     <button class="ghost" id="sh-close" type="button">กลับไปเลือกของต่อ</button>
     <p class="note">จดรหัสออเดอร์ไว้ได้ เผื่อทักเพจถามสถานะ หลังส่งฟอร์มแล้ว เช็กออเดอร์ด้วยเบอร์โทรได้ที่ <a href="/check/" target="_blank" rel="noopener" style="color:var(--yellow)">หน้าเช็กออเดอร์</a> (อัปเดตทุกเช้า) ถ้ากดปุ่มแล้วฟอร์มไม่เปิด ลองกดค้างแล้วเลือกเปิดในเบราว์เซอร์</p>
@@ -282,7 +284,7 @@ document.getElementById("sh-save").addEventListener("click",async e=>{
   catch(err){if(err&&err.name==="AbortError")return;document.getElementById("sh-qrhint").textContent="บันทึกอัตโนมัติไม่ได้ในแอปนี้ กดค้างที่ QR แล้วเลือกบันทึกรูปแทนนะ"}
 });
 const FORM="https://docs.google.com/forms/d/1CqPc_2CHQOsCy369-_Z16tVoal-_EYsvFFjgPyDhrdA/viewform";
-const E={code:"360839",items:"2048326403",amt:"200477565"};
+const E={code:"360839",items:"2048326403",amt:"200477565",req:"143658393"};
 const IMG=n=>"img/"+n+".jpg";
 const FEAT=[
   {id:"SET",n:"Set ของใหม่",sub:"ม่านที่ไม่เคยเปิด + Pink Therapy + Silent Hill F อย่างละเล่ม · ปกติ 870 รวมส่ง",p:800,set:true,t:"set",img:"set",tag:"รวมส่งแล้ว"},
@@ -431,10 +433,14 @@ function openSheet(){
   const head=c.hasSet||c.n>=4?"เพิ่มอีกเล่ม ค่าส่งไม่เพิ่มแล้ว":c.n===3?"เพิ่มอีก 1 เล่ม ค่าส่งเพิ่มแค่ 10 บาท":c.n===2?"เพิ่มอีก 1 เล่ม ค่าส่งเพิ่มแค่ 10 บาท":"เพิ่มอีก 1 เล่ม ค่าส่งเพิ่มแค่ 20 บาท";
   if(sug.length&&head){ups.hidden=false;ups.innerHTML=`<div class="ups-h">${head}</div>`+sug.map(s=>`<div class="ups-row t-${TOF(s.id)}">${thumb(s.id)}<div class="n"><b>${esc(BY[s.id].n)}</b> · ${baht(BY[s.id].p)} บาท<div class="sub">${esc(s.why)}</div></div><button type="button" class="add" data-d="1" data-id="${s.id}" data-rec="1" data-ups="1">ใส่ตะกร้า</button></div>`).join("")}else{ups.hidden=true;ups.innerHTML=""}
   const itemsTxt=c.lines.map(l=>`${l.n} x${l.q} (${l.p*l.q})`).join(", ")+` | ค่าส่ง ${c.sh}`;
-  const u=new URLSearchParams({usp:"pp_url"}); u.set("entry."+E.code,code); u.set("entry."+E.items,itemsTxt); u.set("entry."+E.amt,String(c.total));
-  document.getElementById("sh-form").href=FORM+"?"+u.toString();
+  formArgs={code,itemsTxt,total:c.total}; setFormLink();
   document.getElementById("sheet").hidden=false; document.getElementById("sh-close").focus();
 }
+let formArgs=null;
+function setFormLink(){if(!formArgs)return;const u=new URLSearchParams({usp:"pp_url"});u.set("entry."+E.code,formArgs.code);u.set("entry."+E.items,formArgs.itemsTxt);u.set("entry."+E.amt,String(formArgs.total));
+  if(document.getElementById("sh-sign").checked)u.set("entry."+E.req,"ขอลายเซ็นนักเขียน นักวาด");
+  document.getElementById("sh-form").href=FORM+"?"+u.toString()}
+document.getElementById("sh-sign").addEventListener("change",setFormLink);
 document.getElementById("checkout").addEventListener("click",openSheet);
 document.getElementById("sh-close").addEventListener("click",()=>{document.getElementById("sheet").hidden=true;document.getElementById("checkout").focus()});
 document.getElementById("sheet").addEventListener("click",e=>{if(e.target.id==="sheet")e.target.hidden=true});
