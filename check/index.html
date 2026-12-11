@@ -51,6 +51,13 @@ li small{display:block;color:var(--muted);font-size:13px}
 .chip{font-size:13px;border-radius:999px;padding:2px 10px;background:var(--pink-soft);color:#ffb3d4}
 .amt{margin-top:10px;font-size:15px}
 .amt b{font-family:var(--display);font-size:18px;font-variant-numeric:tabular-nums}
+.ship{margin-top:12px;background:var(--ground);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.ship .st{font-family:var(--display);font-size:15px}
+.ship .st.ok{color:var(--ok)}.ship .st.wait{color:var(--warn)}
+.ship .tr{margin-top:6px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ship .tr b{font-family:var(--display);font-size:18px;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.ship .tr button{font-size:13px;padding:4px 12px;background:var(--line)}
+.ship a{color:var(--yellow)}
 .foot{font-size:13px;color:var(--muted);margin-top:18px;display:grid;gap:4px}
 @media (prefers-reduced-motion:no-preference){.order{animation:in .25s ease-out}@keyframes in{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}}
 </style>
@@ -61,7 +68,7 @@ li small{display:block;color:var(--muted);font-size:13px}
 <div class="wrap">
   <div class="shop">ร้านอาแปะหน้าปากซอย · บูธ N33-34</div>
   <h1>เช็กออเดอร์พรี <span>Pink Therapy</span></h1>
-  <p class="lede">ใส่เบอร์โทรที่กรอกไว้ในฟอร์มสั่งของ แล้วดูได้เลยว่าเราได้รับรายการอะไรของคุณไว้บ้าง</p>
+  <p class="lede">ใส่เบอร์โทรที่กรอกไว้ในฟอร์มสั่งของ แล้วดูได้เลยว่าเราได้รับรายการอะไรของคุณไว้บ้าง ส่งของแล้วหรือยัง และเลขพัสดุ</p>
 
   <div class="card">
     <form id="f-tel">
@@ -82,6 +89,7 @@ li small{display:block;color:var(--muted);font-size:13px}
 
   <div class="foot">
     <div>ข้อมูลอัปเดตล่าสุด <span id="upd">…</span> · หน้านี้อัปเดตทุกวัน เวลา 06:43 น.</div>
+    <div>เลขพัสดุจะขึ้นในรอบอัปเดตเช้าถัดจากวันที่เราส่งของ</div>
     <div>"รอตรวจสอบยอด" แปลว่าเราได้รับฟอร์มแล้ว กำลังเทียบยอดโอนกับบัญชีอยู่ ไม่ต้องโอนซ้ำนะ</div>
     <div>ปิดรับพรีออเดอร์ 15 ธ.ค. 2569 · หาไม่เจอหรือรายการไม่ตรง ทักเพจร้านอาแปะได้เลย</div>
   </div>
@@ -110,6 +118,15 @@ async function find(k){
   const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:ub(r[2])},key,ub(r[3]));
   return JSON.parse(new TextDecoder().decode(pt));
 }
+const trFmt=t=>{const m=String(t||"").match(/^([A-Z]{2})(\d{4})(\d{4})(\d)([A-Z]{2})$/);return m?`${m[1]} ${m[2]} ${m[3]} ${m[4]} ${m[5]}`:String(t||"")};
+const trUrl=t=>/^[A-Z]{2}\d{9}[A-Z]{2}$/.test(t)?"https://track.thailandpost.co.th/?trackNumber="+t:"";
+function shipHTML(o){
+  const s=o.ship;
+  if(s)return `<div class="ship"><div class="st ok">ส่งของแล้ว${s.at?" เมื่อ "+esc(s.at):""}</div>${s.tr?`<div class="tr">เลขพัสดุ <b>${esc(trFmt(s.tr))}</b><button type="button" data-copy="${esc(s.tr)}">คัดลอก</button></div>${trUrl(s.tr)?`<div><a href="${trUrl(s.tr)}" target="_blank" rel="noopener noreferrer">ดูสถานะพัสดุที่ไปรษณีย์ไทย</a></div>`:""}`:`<div class="when">${s.hid?"ค้นด้วยเบอร์โทรที่กรอกในฟอร์มเพื่อดูเลขพัสดุ หรือทักเพจร้านอาแปะได้เลย":"เลขพัสดุจะขึ้นที่นี่ภายในเช้าวันถัดไป"}</div>`}</div>`;
+  if(o.paid)return `<div class="ship"><div class="st wait">รอจัดส่ง</div><div class="when">ส่งแล้วเลขพัสดุจะขึ้นที่นี่ หน้านี้อัปเดตทุกเช้า</div></div>`;
+  return "";
+}
+out.addEventListener("click",e=>{const b=e.target.closest("[data-copy]");if(!b)return;const t=b.dataset.copy;const done=()=>{b.textContent="คัดลอกแล้ว";setTimeout(()=>b.textContent="คัดลอก",1500)};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done).catch(()=>{});});
 function show(list){
   out.innerHTML=`<div class="msg">เจอ ${list.length} ออเดอร์ค่ะ</div>`+list.map(o=>`<div class="order">
     <div class="ohead"><span class="alias">${esc(o.alias)}</span><span class="when">ส่งฟอร์ม ${esc(o.ts)} น.</span></div>
@@ -117,6 +134,7 @@ function show(list){
     <ul>${o.items.map(i=>`<li>${esc(i.n)}${i.sub?`<small>${esc(i.sub)}</small>`:""}</li>`).join("")}</ul>
     <div class="amt">ยอดที่แจ้งโอน <b>${o.amt.toLocaleString("th-TH",{maximumFractionDigits:2})}</b> บาท</div>
     ${o.req.length?`<div class="meta">${o.req.map(r=>`<span class="chip">${esc(r)}</span>`).join("")}</div>`:""}
+    ${shipHTML(o)}
     <div class="when" style="margin-top:6px">ส่งไปที่รหัสไปรษณีย์ ${esc(o.zip)}</div>
   </div>`).join("");
 }
