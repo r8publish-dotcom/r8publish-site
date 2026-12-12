@@ -275,7 +275,7 @@ function drawQR(amt){const el=document.getElementById("sh-qr"),wrap=el.parentEle
 async function cardBlob(){try{await document.fonts.ready}catch(_){}return new Promise(res=>{
   const {q,amt}=qrCard,n=q.getModuleCount(),cell=10,qs=n*cell,W=qs+120,H=qs+300,c=document.createElement("canvas");c.width=W;c.height=H;
   const x=c.getContext("2d");x.fillStyle="#ffffff";x.fillRect(0,0,W,H);x.fillStyle="#140726";x.fillRect(0,0,W,84);
-  x.fillStyle="#ffd23f";x.textAlign="center";x.font="600 26px Mitr, sans-serif";x.fillText("ร้านอาแปะหน้าปากซอย",W/2,40);
+  x.fillStyle="#ffd23f";x.textAlign="center";x.font="600 26px Mitr, sans-serif";x.fillText("Butter-T",W/2,40);
   x.fillStyle="#ffffff";x.font="18px 'IBM Plex Sans Thai', sans-serif";x.fillText("สแกนจ่ายด้วยพร้อมเพย์",W/2,68);
   x.fillStyle="#000";const ox=60,oy=110;for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect(ox+k*cell,oy+r*cell,cell,cell);
   x.fillStyle="#f02585";x.font="600 40px Mitr, sans-serif";x.fillText(baht(amt)+" บาท",W/2,oy+qs+60);
@@ -283,9 +283,9 @@ async function cardBlob(){try{await document.fonts.ready}catch(_){}return new Pr
   x.fillText("รหัสออเดอร์ "+(code||""),W/2,oy+qs+132);
   c.toBlob(b=>res(b),"image/png")})}
 document.getElementById("sh-save").addEventListener("click",async e=>{
-  if(!qrCard)return;const btn=e.currentTarget,name=`QR-ร้านอาแปะ-${code||"order"}.png`;
+  if(!qrCard)return;const btn=e.currentTarget,name=`QR-Butter-T-${code||"order"}.png`;
   try{const b=await cardBlob(),f=new File([b],name,{type:"image/png"});
-    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:"QR โอนเงิน ร้านอาแปะ"});btn.textContent="เลือก \"บันทึกรูปภาพ\" ได้เลย";return}
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:"QR โอนเงิน Butter-T"});btn.textContent="เลือก \"บันทึกรูปภาพ\" ได้เลย";return}
     const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();btn.textContent="บันทึกแล้ว ✓"}
   catch(err){if(err&&err.name==="AbortError")return;document.getElementById("sh-qrhint").textContent="บันทึกอัตโนมัติไม่ได้ในแอปนี้ กดค้างที่ QR แล้วเลือกบันทึกรูปแทนนะ"}
 });

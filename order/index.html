@@ -184,7 +184,7 @@ tr.sum td{border-bottom:none;font-family:var(--display);font-size:20px;padding-t
   <h1>สั่งซื้อ <span>หนังสือ</span> & Goods</h1>
   <p class="lede">เลือกของใส่ตะกร้า ระบบคิดค่าส่งให้เอง แล้วกดไปกรอกฟอร์ม รายการกับยอดเงินจะเติมไว้ให้แล้ว ของพร้อมส่ง ส่งภายในไม่กี่วันหลังได้รับยอดโอน</p>
   <div class="rule" aria-label="ค่าส่ง">
-    <span>ค่าส่ง <b>50</b> บาท ทุกออเดอร์ สั่งกี่ชิ้นก็ได้</span>
+    <span>1 ชิ้น <b>50</b></span><span>2 ชิ้น <b>70</b></span><span>3 ชิ้น <b>80</b></span><span>4 ชิ้นขึ้นไป <b>90</b></span>
   </div>
 
   <div class="legend"><span class="t-manga"><i></i>มังงะ</span><span class="t-novel"><i></i>นิยาย</span><span class="t-art"><i></i>อาร์ตบุ๊ก</span><span class="t-goods"><i></i>Goods</span></div>
@@ -202,7 +202,7 @@ tr.sum td{border-bottom:none;font-family:var(--display);font-size:20px;padding-t
   <div class="bar-in">
     <div class="bar-txt">
       <div class="bar-total" id="bar-total">ยังไม่มีของในตะกร้า</div>
-      <div class="bar-hint" id="bar-hint">ค่าส่ง 50 บาท ทุกออเดอร์</div>
+      <div class="bar-hint" id="bar-hint">ค่าส่งสูงสุด 90 บาท ไม่ว่าจะกี่ชิ้น</div>
     </div>
     <button class="go" id="checkout" type="button" disabled>สรุปออเดอร์</button>
   </div>
@@ -299,7 +299,7 @@ const BY={};for(const s of SERIES)for(const [id,v,p] of s.ids)BY[id]={id,p,t:s.t
 const cart={};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const baht=n=>n.toLocaleString("th-TH");
-const ship=n=>n<=0?0:50;
+const ship=n=>n<=0?0:n>=4?90:[0,50,70,80][n];
 function calc(){const lines=Object.entries(cart).filter(([,q])=>q>0).map(([id,q])=>({...BY[id],q}));const n=lines.reduce((a,l)=>a+l.q,0),sub=lines.reduce((a,l)=>a+l.p*l.q,0),sh=ship(n);return{lines,n,count:n,sub,sh,total:sub+sh}}
 function stepper(id){const q=cart[id]||0;return q?`<div class="step"><button type="button" data-d="-1" data-id="${id}" aria-label="ลด">−</button><output>${q}</output><button type="button" data-d="1" data-id="${id}" aria-label="เพิ่ม">+</button></div>`:`<button type="button" class="add" data-d="1" data-id="${id}">ใส่ตะกร้า</button>`}
 const TOP={};
@@ -317,9 +317,10 @@ function render(){
   const sl=SERIES.filter(s=>!q||s.n.toLowerCase().includes(q));
   document.getElementById("secs").innerHTML=SECS.map(sec=>{const l=sl.filter(s=>(s.sec||s.t)===sec.k);return l.length?`<h2>${sec.h}${sec.sm?` <small>${sec.sm}</small>`:""}</h2><div class="sgrid">${l.map(scard).join("")}</div>`:""}).join("")||`<div class="empty">ไม่เจอเรื่องนี้ ลองพิมพ์คำอื่น</div>`;
   const c=calc(),bt=document.getElementById("bar-total"),bh=document.getElementById("bar-hint");
-  if(!c.count){bt.textContent="ยังไม่มีของในตะกร้า";bh.textContent="ค่าส่ง 50 บาท ทุกออเดอร์";bh.className="bar-hint"}
+  if(!c.count){bt.textContent="ยังไม่มีของในตะกร้า";bh.textContent="ค่าส่งสูงสุด 90 บาท ไม่ว่าจะกี่ชิ้น";bh.className="bar-hint"}
   else{bt.textContent=`${c.count} ชิ้น · ${baht(c.total)} บาท`;
-    bh.textContent="รวมค่าส่ง 50 บาทแล้ว · เพิ่มของได้อีก ค่าส่งไม่เพิ่ม";bh.className="bar-hint good"}
+    if(c.n>=4){bh.textContent="รวมค่าส่ง 90 บาท · เพิ่มของได้อีก ค่าส่งไม่เพิ่มแล้ว";bh.className="bar-hint good"}
+    else{bh.textContent=`รวมค่าส่ง ${c.sh} บาท (${c.n} ชิ้น)`;bh.className="bar-hint"}}
   document.getElementById("checkout").disabled=!c.count;
   const b=document.getElementById("cta-buy");b.disabled=!c.count;b.textContent=c.count?`ซื้อเท่านี้แหละ · ${baht(c.total)} บาท`:"ซื้อเท่านี้แหละ";
 }
@@ -340,7 +341,7 @@ function openSheet(){
   document.getElementById("sh-code").textContent=code;
   document.getElementById("sh-amt").textContent=baht(c.total); drawQR(c.total); document.getElementById("sh-save").textContent="บันทึก QR ลงมือถือ";
   document.getElementById("sh-table").innerHTML=c.lines.map(l=>`<tr><td>${esc(l.n)} × ${l.q}</td><td>${baht(l.p*l.q)}</td></tr>`).join("")+
-    `<tr><td>ค่าส่ง</td><td>${baht(c.sh)}</td></tr><tr class="sum"><td>ยอดโอน</td><td>${baht(c.total)} บาท</td></tr>`;
+    `<tr><td>ค่าส่ง (${c.n} ชิ้น)</td><td>${baht(c.sh)}</td></tr><tr class="sum"><td>ยอดโอน</td><td>${baht(c.total)} บาท</td></tr>`;
   const itemsTxt=c.lines.map(l=>`${l.n} x${l.q} (${l.p*l.q})`).join(", ")+` | ค่าส่ง ${c.sh}`;
   const u=new URLSearchParams({usp:"pp_url"}); u.set("entry."+E.code,code); u.set("entry."+E.items,itemsTxt); u.set("entry."+E.amt,String(c.total));
   document.getElementById("sh-form").href=FORM+"?"+u.toString();
