@@ -260,7 +260,7 @@ document.getElementById("sh-save").addEventListener("click",async e=>{
     const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();btn.textContent="บันทึกแล้ว ✓"}
   catch(err){if(err&&err.name==="AbortError")return;document.getElementById("sh-qrhint").textContent="บันทึกอัตโนมัติไม่ได้ในแอปนี้ กดค้างที่ QR แล้วเลือกบันทึกรูปแทนนะ"}
 });
-const FORM="https://docs.google.com/forms/d/1CqPc_2CHQOsCy369-_Z16tVoal-_EYsvFFjgPyDhrdA/viewform";
+const FORM="https://docs.google.com/forms/d/e/1FAIpQLSfdFyqR1krfH7goUD_TMjZ76FQJFgazFU_uBbxqSMSdM2HGNA/viewform";
 const E={code:"360839",items:"2048326403",amt:"200477565"};
 const IMG=s=>"/preorder/"+s+".jpg";
 const SECS=[
