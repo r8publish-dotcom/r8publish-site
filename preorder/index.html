@@ -187,7 +187,7 @@ tr.sum td{border-bottom:none;font-family:var(--display);font-size:20px;padding-t
   <h1>พรีออเดอร์ <span>Pink Therapy</span> & ม่านที่ไม่เคยเปิด</h1>
   <p class="lede">เลือกของใส่ตะกร้า ระบบคิดค่าส่งให้เอง แล้วกดไปกรอกฟอร์ม รายการกับยอดเงินจะเติมไว้ให้แล้ว ปิดรับพรี 15 ธ.ค. 2569 · สั่งไปแล้ว <a href="/check/" target="_blank" rel="noopener" style="color:var(--yellow)">เช็กออเดอร์ที่นี่</a></p>
   <div class="rule" aria-label="ค่าส่ง">
-    <span>ค่าส่ง <b>50</b> บาท ทุกออเดอร์ สั่งกี่ชิ้นก็ได้</span><span>มี Set ของใหม่ <b>ส่งฟรีทั้งออเดอร์</b></span>
+    <span>1 ชิ้น <b>40</b></span><span>2 ชิ้น <b>60</b></span><span>3 ชิ้น <b>70</b></span><span>4 ชิ้นขึ้นไป <b>80</b></span><span>มี Set ของใหม่ <b>ส่งฟรีทั้งออเดอร์</b></span>
   </div>
 
   <div class="legend"><span class="t-manga"><i></i>มังงะ</span><span class="t-novel"><i></i>นิยาย</span><span class="t-art"><i></i>อาร์ตบุ๊ก</span><span class="t-goods"><i></i>Goods</span></div>
@@ -224,7 +224,7 @@ tr.sum td{border-bottom:none;font-family:var(--display);font-size:20px;padding-t
   <div class="bar-in">
     <div class="bar-txt">
       <div class="bar-total" id="bar-total">ยังไม่มีของในตะกร้า</div>
-      <div class="bar-hint" id="bar-hint">ค่าส่ง 50 บาท ทุกออเดอร์</div>
+      <div class="bar-hint" id="bar-hint">ค่าส่งสูงสุด 80 บาท ไม่ว่าจะกี่ชิ้น</div>
     </div>
     <button class="go" id="checkout" type="button" disabled>สรุปออเดอร์</button>
   </div>
@@ -353,7 +353,7 @@ const ALL=[...BOOKS,...Object.values(HL).flat(),...FEAT], BY=Object.fromEntries(
 const cart={};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const baht=n=>n.toLocaleString("th-TH");
-const ship=n=>n<=0?0:50;
+const ship=n=>n<=0?0:n>=4?80:[0,40,60,70][n];
 
 function calc(){
   const lines=Object.entries(cart).filter(([,q])=>q>0).map(([id,q])=>({...BY[id],q}));
@@ -396,10 +396,11 @@ function render(){
   document.getElementById("bk-count").textContent=`${SERIES.length} เรื่อง`;
   document.getElementById("books").innerHTML=sl.length?sl.map(scard).join(""):`<div class="empty">ไม่เจอเรื่องนี้ ลองพิมพ์คำอื่น</div>`;
   const c=calc(), bt=document.getElementById("bar-total"), bh=document.getElementById("bar-hint");
-  if(!c.count){bt.textContent="ยังไม่มีของในตะกร้า";bh.textContent="ค่าส่ง 50 บาท ทุกออเดอร์";bh.className="bar-hint"}
+  if(!c.count){bt.textContent="ยังไม่มีของในตะกร้า";bh.textContent="ค่าส่งสูงสุด 80 บาท ไม่ว่าจะกี่ชิ้น";bh.className="bar-hint"}
   else{bt.textContent=`${c.count} ชิ้น · ${baht(c.total)} บาท`;
     if(c.hasSet){bh.textContent="มี Set ของใหม่ ส่งฟรีทั้งออเดอร์";bh.className="bar-hint good"}
-    else{bh.textContent=`รวมค่าส่ง 50 บาทแล้ว · เพิ่มของได้อีก ค่าส่งไม่เพิ่ม`;bh.className="bar-hint good"}}
+    else if(c.n>=4){bh.textContent=`รวมค่าส่ง 80 บาท · เพิ่มของได้อีก ค่าส่งไม่เพิ่มแล้ว`;bh.className="bar-hint good"}
+    else{bh.textContent=`รวมค่าส่ง ${c.sh} บาท (${c.n} ชิ้น)`;bh.className="bar-hint"}}
   document.getElementById("checkout").disabled=!c.count;
   for(const id of ["cta-buy","cta-buy2"]){const b=document.getElementById(id);b.disabled=!c.count;b.textContent=c.count?`ซื้อเท่านี้แหละ · ${baht(c.total)} บาท`:"ซื้อเท่านี้แหละ"}
 }
@@ -426,10 +427,10 @@ function openSheet(){
   document.getElementById("sh-code").textContent=code;
   document.getElementById("sh-amt").textContent=baht(c.total); drawQR(c.total); document.getElementById("sh-save").textContent="บันทึก QR ลงมือถือ";
   document.getElementById("sh-table").innerHTML=c.lines.map(l=>`<tr><td>${esc(l.n)} × ${l.q}</td><td>${baht(l.p*l.q)}</td></tr>`).join("")+
-    `<tr><td>ค่าส่ง${c.hasSet?" (มี Set ส่งฟรี)":""}</td><td>${c.sh?baht(c.sh):"ฟรี"}</td></tr><tr class="sum"><td>ยอดโอน</td><td>${baht(c.total)} บาท</td></tr>`;
+    `<tr><td>ค่าส่ง${c.hasSet?" (มี Set ส่งฟรี)":` (${c.n} ชิ้น)`}</td><td>${c.sh?baht(c.sh):"ฟรี"}</td></tr><tr class="sum"><td>ยอดโอน</td><td>${baht(c.total)} บาท</td></tr>`;
   const ups=document.getElementById("sh-ups"), inCart=Object.keys(cart);
   const sug=[];for(const id of inCart)for(const r of recsFor(id,[...inCart,...sug.map(s=>s.id)]))if(sug.length<2)sug.push(r);
-  const head="เพิ่มอีกเล่ม ค่าส่งไม่เพิ่ม";
+  const head=c.hasSet||c.n>=4?"เพิ่มอีกเล่ม ค่าส่งไม่เพิ่มแล้ว":c.n===3?"เพิ่มอีก 1 เล่ม ค่าส่งเพิ่มแค่ 10 บาท":c.n===2?"เพิ่มอีก 1 เล่ม ค่าส่งเพิ่มแค่ 10 บาท":"เพิ่มอีก 1 เล่ม ค่าส่งเพิ่มแค่ 20 บาท";
   if(sug.length&&head){ups.hidden=false;ups.innerHTML=`<div class="ups-h">${head}</div>`+sug.map(s=>`<div class="ups-row t-${TOF(s.id)}">${thumb(s.id)}<div class="n"><b>${esc(BY[s.id].n)}</b> · ${baht(BY[s.id].p)} บาท<div class="sub">${esc(s.why)}</div></div><button type="button" class="add" data-d="1" data-id="${s.id}" data-rec="1" data-ups="1">ใส่ตะกร้า</button></div>`).join("")}else{ups.hidden=true;ups.innerHTML=""}
   const itemsTxt=c.lines.map(l=>`${l.n} x${l.q} (${l.p*l.q})`).join(", ")+` | ค่าส่ง ${c.sh}`;
   formArgs={code,itemsTxt,total:c.total}; setFormLink();
