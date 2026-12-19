@@ -37,6 +37,13 @@ h1{font-family:var(--display);font-weight:600;font-size:clamp(26px,7vw,34px);lin
 .ic{flex:none;width:40px;height:40px;border-radius:50%;background:var(--pink);display:grid;place-items:center}
 .ic svg{width:18px;height:18px;fill:#fff}
 .trk:not(.on) .ic{background:var(--pink-soft)}
+.who{display:inline-block;font-size:14px;background:var(--pink-soft);color:#ffd6e8;border-radius:12px;padding:6px 12px;margin:0 0 16px;line-height:1.45}
+.who b{color:#fff;font-weight:600}
+.msg{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:20px;text-align:center;display:grid;gap:12px;justify-items:center}
+.msg p{margin:0}
+.msg .big{font-family:var(--display);font-size:19px}
+.fb{display:inline-block;font-family:var(--display);font-size:16px;text-decoration:none;color:#fff;background:var(--pink);border-radius:12px;padding:10px 18px}
+.load{color:var(--muted);text-align:center;padding:24px 0}
 .note{font-size:13px;color:var(--muted);margin-top:22px;text-align:center}
 /* แถบเล่น */
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#1b0b31f2;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:12px max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
@@ -56,6 +63,9 @@ h1{font-family:var(--display);font-weight:600;font-size:clamp(26px,7vw,34px);lin
   <div class="shop" id="shop"></div>
   <h1 id="title"></h1>
   <p class="lede" id="lede"></p>
+  <div class="who" id="who" hidden></div>
+  <div class="load" id="load">กำลังเปิด…</div>
+  <div class="msg" id="msg" hidden><p class="big" id="msg-t"></p><p class="s" id="msg-s"></p><a class="fb" id="msg-fb" href="https://facebook.com/front.soi.book.shop" target="_blank" rel="noopener">ทักเพจร้านอาแปะ</a></div>
   <ul class="list" id="list"></ul>
   <p class="note" id="note"></p>
 </main>
@@ -84,7 +94,8 @@ const PAGE = {
   shop:  "ร้านอาแปะหน้าปากซอย × เอิ้น",
   title: "ฟังเสียงพากย์",
   lede:  "แตะเลือกเสียงที่อยากฟังได้เลย ใส่หูฟังจะฟินกว่านะ",
-  note:  "ตอนนี้เป็นเสียงทดสอบ เสียงพากย์จริงจะมาเร็วๆ นี้"
+  note:  "ตอนนี้เป็นเสียงทดสอบ เสียงพากย์จริงจะมาเร็วๆ นี้",
+  fb:    "https://facebook.com/front.soi.book.shop"
 };
 const TRACKS = [
   { title: "เสียงเอิ้น (ตัวอย่าง)", who: "เสียงทดสอบ", src: "audio/sample-1.mp3", cover: "" },
@@ -106,6 +117,51 @@ const TRACKS = [
   document.title = PAGE.title;
 
   const list = TRACKS.filter(t => t && t.src && !t.hide);
+  $("msg-fb").href = PAGE.fb;
+  const K = (new URLSearchParams(location.search).get("k") || "").slice(0, 64);
+  const CK = "mochi-pass-" + K;
+  let TOKEN = "", EXP = 0;
+
+  function who(r){
+    if(!r || r.anon || !r.name) return "";
+    const n = "ลิงก์ของ <b>" + esc(r.name) + "</b> · ";
+    if(r.type === "total") return n + "เหลือ " + r.left + " ครั้ง";
+    if(r.unlimited) return n + (r.started ? "เปิดได้ไม่จำกัดถึง " + esc(r.untilText) : r.days + " วันแรกเปิดได้ไม่จำกัด") + " จากนั้นวันละ " + r.perday + " ครั้ง";
+    return n + "วันนี้เหลือ " + r.leftToday + " ครั้ง (วันละ " + r.perday + " ครั้ง)";
+  }
+  function stop(title, sub){
+    $("load").hidden = true; $("list").hidden = true; $("note").hidden = true;
+    $("msg-t").textContent = title; $("msg-s").textContent = sub || ""; $("msg-s").hidden = !sub; $("msg").hidden = false;
+  }
+  function denied(r){
+    const nm = r && r.name ? "ลิงก์ของ " + r.name : "ลิงก์นี้";
+    if(r.reason === "used") return stop(nm + " ใช้ครบ " + r.total + " ครั้งแล้ว", "ทักเพจร้านอาแปะเพื่อขอลิงก์ใหม่ได้เลย");
+    if(r.reason === "today") return stop("วันนี้" + nm + " เปิดครบ " + r.perday + " ครั้งแล้ว", "พรุ่งนี้มาฟังใหม่ได้นะ หรือทักเพจร้านอาแปะ");
+    if(r.reason === "disabled") return stop("ลิงก์นี้ถูกปิดแล้ว", "ทักเพจร้านอาแปะเพื่อขอลิงก์ใหม่ได้เลย");
+    if(r.reason === "badlink") return stop("ลิงก์นี้ไม่ถูกต้อง", "ลองแตะสติกเกอร์ที่หนังสืออีกครั้ง หรือทักเพจร้านอาแปะขอลิงก์");
+    return stop("แตะสติกเกอร์ที่หนังสือ หรือทักเพจขอลิงก์", "");
+  }
+  function ready(r){
+    TOKEN = r.token; EXP = r.exp;
+    const w = who(r); if(w){ $("who").innerHTML = w; $("who").hidden = false; }
+    $("load").hidden = true; $("list").hidden = false;
+  }
+  $("list").hidden = true;
+  (async function(){
+    try{
+      const c = JSON.parse(localStorage.getItem(CK) || "null");
+      if(c && c.exp > Date.now()/1000 + 120) return ready(c);   /* เปิดซ้ำภายใน 3 ชม. ไม่นับเพิ่ม */
+    }catch(e){}
+    try{
+      const res = await fetch("/api/mochi/open", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ k: K, q: location.search.slice(0, 512) }) });
+      const r = await res.json();
+      if(!r.ok) return denied(r);
+      try{ localStorage.setItem(CK, JSON.stringify(r)); }catch(e){}
+      ready(r);
+    }catch(e){
+      stop("เปิดไม่สำเร็จ", "เช็กอินเทอร์เน็ตแล้วรีเฟรชหน้านี้อีกครั้ง");
+    }
+  })();
   const au = $("au"), seek = $("seek");
   let cur = -1, dragging = false;
 
@@ -131,9 +187,10 @@ const TRACKS = [
   function pick(i){
     const t = list[i]; if(!t) return;
     $("err").hidden = true;
+    if(EXP && EXP < Date.now()/1000){ try{ localStorage.removeItem(CK); }catch(e){} return stop("เปิดหน้านี้ไว้นานแล้ว", "รีเฟรชหน้านี้เพื่อฟังต่อ"); }
     if(i === cur){ if(au.paused || au.ended) au.play().catch(fail); else au.pause(); return; }
     cur = i;
-    au.src = t.src;          /* ตั้ง src แล้วสั่งเล่นทันทีในจังหวะที่แตะ (iPhone ต้องแบบนี้) */
+    au.src = t.src + (t.src.indexOf("?") < 0 ? "?" : "&") + "t=" + encodeURIComponent(TOKEN);          /* ตั้ง src แล้วสั่งเล่นทันทีในจังหวะที่แตะ (iPhone ต้องแบบนี้) */
     au.play().catch(fail);
     $("bar").hidden = false;
     $("now").textContent = t.title;
