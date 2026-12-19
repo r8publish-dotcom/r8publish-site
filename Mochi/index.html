@@ -96,6 +96,7 @@ const TRACKS = [
 (function(){
   const $ = id => document.getElementById(id);
   const PLAY = '<svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg>';
+  const NOTE = '<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M9 17.5V6l11-2.5v11.2a3 3 0 1 1-2-2.8V7.4l-7 1.6v8.7a3 3 0 1 1-2-2.8z"/></svg>';
   const PAUSE = '<svg viewBox="0 0 24 24"><path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></svg>';
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const fmt = t => { if(!isFinite(t) || t < 0) t = 0; t = Math.floor(t); return Math.floor(t/60) + ":" + String(t%60).padStart(2,"0"); };
@@ -110,7 +111,7 @@ const TRACKS = [
 
   $("list").innerHTML = list.map((t, i) =>
     '<li><button class="trk" type="button" data-i="' + i + '">' +
-      '<span class="cov">' + (t.cover ? '<img src="' + esc(t.cover) + '" alt="" loading="lazy">' : esc((t.title || "?").trim().charAt(0) || "♪")) + '</span>' +
+      '<span class="cov">' + (t.cover ? '<img src="' + esc(t.cover) + '" alt="" loading="lazy">' : NOTE) + '</span>' +
       '<span class="txt"><span class="t">' + esc(t.title) + '</span>' + (t.who ? '<br><span class="s">' + esc(t.who) + '</span>' : '') + '</span>' +
       '<span class="ic">' + PLAY + '</span>' +
     '</button></li>').join("");
