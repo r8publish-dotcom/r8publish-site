@@ -1,0 +1,7 @@
+# พิมพ์ตัวเล็ก/ตัวใหญ่ ก็เข้าหน้าฟังเสียงเดียวกัน (สติกเกอร์ NFC ใช้ /Mochi/)
+/mochi /Mochi/ 301
+/mochi/ /Mochi/ 301
+/mochi/* /Mochi/:splat 301
+/MOCHI /Mochi/ 301
+/MOCHI/ /Mochi/ 301
+/MOCHI/* /Mochi/:splat 301
