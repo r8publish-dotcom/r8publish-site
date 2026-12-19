@@ -2,8 +2,15 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "r8publish-site",
   "compatibility_date": "2026-11-23",
+  "main": "src/worker.js",
   "assets": {
     "directory": ".",
-    "not_found_handling": "404-page"
-  }
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/Mochi/*", "/api/*"]
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "MOCHI", "class_name": "MochiStore" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["MochiStore"] }]
 }
