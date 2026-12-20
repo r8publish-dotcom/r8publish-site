@@ -51,7 +51,32 @@ li small{display:block;color:var(--muted);font-size:13px}
 .chip{font-size:13px;border-radius:999px;padding:2px 10px;background:var(--pink-soft);color:#ffb3d4}
 .amt{margin-top:10px;font-size:15px}
 .amt b{font-family:var(--display);font-size:18px;font-variant-numeric:tabular-nums}
+.ship{margin-top:12px;background:var(--ground);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.ship .st{font-family:var(--display);font-size:15px}
+.ship .st.ok{color:var(--ok)}.ship .st.wait{color:var(--warn)}
+.ship .tr{margin-top:6px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ship .tr b{font-family:var(--display);font-size:18px;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.ship .tr button{font-size:13px;padding:4px 12px;background:var(--line)}
+.ship a{color:var(--yellow)}
 .foot{font-size:13px;color:var(--muted);margin-top:18px;display:grid;gap:4px}
+.tl{list-style:none;margin:14px 0 0;padding:0;display:block}
+.tl li{background:none;border:none;border-radius:0;padding:0 0 16px 30px;position:relative}
+.tl li:last-child{padding-bottom:0}
+.tl li::before{content:"";position:absolute;left:3px;top:5px;width:14px;height:14px;border-radius:50%;border:2px solid var(--line);background:var(--card)}
+.tl li::after{content:"";position:absolute;left:9px;top:23px;bottom:-1px;width:2px;background:var(--line)}
+.tl li:last-child::after{display:none}
+.tl .t{font-family:var(--display);font-size:15px;color:var(--muted)}
+.tl .d{font-size:13px;color:var(--muted);margin-top:2px}
+.tl .done::before{background:var(--ok);border-color:var(--ok)}
+.tl .done::after{background:var(--ok)}
+.tl .done .t{color:var(--ink)}
+.tl .wait::before{background:var(--warn-soft);border-color:var(--warn)}
+.tl .wait .t,.tl .wait .d.w{color:var(--warn)}
+.tl .tr{margin-top:6px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}
+.tl .tr b{font-family:var(--display);font-size:17px;letter-spacing:.04em;font-variant-numeric:tabular-nums;color:var(--ink)}
+.tl .tr button{font-size:13px;padding:4px 12px;background:var(--line)}
+.tl a,.foot a,.help a{color:var(--yellow)}
+.help{margin-top:16px;font-size:14px;color:var(--muted);border-top:1px dashed var(--line);padding-top:12px}
 @media (prefers-reduced-motion:no-preference){.order{animation:in .25s ease-out}@keyframes in{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}}
 </style>
 </head>
@@ -61,7 +86,7 @@ li small{display:block;color:var(--muted);font-size:13px}
 <div class="wrap">
   <div class="shop">ร้านอาแปะหน้าปากซอย · บูธ N33-34</div>
   <h1>เช็กออเดอร์พรี <span>Pink Therapy</span></h1>
-  <p class="lede">ใส่เบอร์โทรที่กรอกไว้ในฟอร์มสั่งของ แล้วดูได้เลยว่าเราได้รับรายการอะไรของคุณไว้บ้าง</p>
+  <p class="lede">ใส่เบอร์โทรที่กรอกไว้ในฟอร์มสั่งของ แล้วดูได้เลยว่าเราได้รับรายการอะไรของคุณไว้บ้าง และออเดอร์ถึงขั้นไหนแล้ว ตั้งแต่รับยอด แพคของ จนถึงส่งของพร้อมเลขพัสดุ</p>
 
   <div class="card">
     <form id="f-tel">
@@ -82,8 +107,10 @@ li small{display:block;color:var(--muted);font-size:13px}
 
   <div class="foot">
     <div>ข้อมูลอัปเดตล่าสุด <span id="upd">…</span> · หน้านี้อัปเดตทุกวัน เวลา 06:43 น.</div>
+    <div>เลขพัสดุจะขึ้นในรอบอัปเดตเช้าถัดจากวันที่เราส่งของ</div>
     <div>"รอตรวจสอบยอด" แปลว่าเราได้รับฟอร์มแล้ว กำลังเทียบยอดโอนกับบัญชีอยู่ ไม่ต้องโอนซ้ำนะ</div>
     <div>ปิดรับพรีออเดอร์ 15 ธ.ค. 2569 · หาไม่เจอหรือรายการไม่ตรง ทักเพจร้านอาแปะได้เลย</div>
+    <div>ของมีปัญหาติดต่อ <a href="https://m.me/front.soi.book.shop" target="_blank" rel="noopener noreferrer">m.me/front.soi.book.shop</a></div>
   </div>
 </div>
 
@@ -110,15 +137,45 @@ async function find(k){
   const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:ub(r[2])},key,ub(r[3]));
   return JSON.parse(new TextDecoder().decode(pt));
 }
+const trFmt=t=>{const m=String(t||"").match(/^([A-Z]{2})(\d{4})(\d{4})(\d)([A-Z]{2})$/);return m?`${m[1]} ${m[2]} ${m[3]} ${m[4]} ${m[5]}`:String(t||"")};
+const trUrl=t=>/^[A-Z]{2}\d{9}[A-Z]{2}$/.test(t)?"https://track.thailandpost.co.th/?trackNumber="+t:"";
+function trHTML(s){
+  if(s.tr)return `<div class="tr">เลขแทรกกิ้ง <b>${esc(trFmt(s.tr))}</b><button type="button" data-copy="${esc(s.tr)}">คัดลอก</button></div>${trUrl(s.tr)?`<div class="d"><a href="${trUrl(s.tr)}" target="_blank" rel="noopener noreferrer">ดูสถานะพัสดุที่ไปรษณีย์ไทย</a></div>`:""}`;
+  return `<div class="d">${s.hid?"ค้นด้วยเบอร์โทรที่กรอกในฟอร์มเพื่อดูเลขแทรกกิ้ง หรือทักเพจร้านอาแปะได้เลย":"เลขแทรกกิ้งจะขึ้นที่นี่ภายในเช้าวันถัดไป"}</div>`;
+}
+function stateOf(o){const f=o.flow,s=o.ship;
+  if(s)return{c:"ok",t:"ส่งแล้ว"};
+  if(!o.paid)return{c:"wait",t:"รอตรวจสอบยอด"};
+  if(!f)return{c:"ok",t:"ได้รับเงินแล้ว"};
+  if(f.x)return{c:"wait",t:"รอ Xter เซ็น"};
+  if(f.rp)return{c:"wait",t:"รอพิมพ์เพิ่ม"};
+  if(f.pk)return{c:"ok",t:"แพคของแล้ว รอส่ง"};
+  return{c:"ok",t:"สินค้าครบ รอแพค"};
+}
+function flowHTML(o){const f=o.flow,s=o.ship,st=[];
+  st.push(o.paid?{c:"done",t:"รับยอดแล้ว"}:{c:"wait",t:"รอตรวจสอบยอด",d:["เราได้รับฟอร์มแล้ว กำลังเทียบยอดโอนกับบัญชีอยู่ ไม่ต้องโอนซ้ำนะ"]});
+  if(s||(o.paid&&f&&!f.x&&!f.rp))st.push({c:"done",t:"สินค้าครบถ้วน"});
+  else if(o.paid&&f){const d=[];if(f.x)d.push("รอ Xter เซ็น");if(f.rp)d.push(`รอพิมพ์เพิ่ม: ${f.rp}`,`ส่งได้ประมาณ ${f.eta}`);
+    st.push({c:"wait",t:f.x&&f.rp?"ขาดลายเซ็น และหนังสือบางเล่ม":f.x?"ขาดลายเซ็น":"ขาดหนังสือบางเล่ม",d,w:1});}
+  else st.push({c:"",t:"สินค้าครบถ้วน"});
+  if(s)st.push({c:"done",t:"แพคแล้ว"});
+  else if(f&&f.pk)st.push({c:"done",t:"แพคแล้ว",d:["แพคของแล้ว รอส่ง"]});
+  else st.push({c:"",t:"แพคแล้ว"});
+  if(s)st.push({c:"done",t:"ส่งแล้ว"+(s.at?" เมื่อ "+s.at:""),x:trHTML(s)});
+  else st.push({c:"",t:"ส่งแล้ว",d:["ส่งแล้วเลขแทรกกิ้งจะขึ้นที่นี่"]});
+  return `<ol class="tl">${st.map(x=>`<li class="${x.c}"><div class="t">${esc(x.t)}</div>${(x.d||[]).map(d=>`<div class="d${x.w?" w":""}">${esc(d)}</div>`).join("")}${x.x||""}</li>`).join("")}</ol>`;
+}
+out.addEventListener("click",e=>{const b=e.target.closest("[data-copy]");if(!b)return;const t=b.dataset.copy;const done=()=>{b.textContent="คัดลอกแล้ว";setTimeout(()=>b.textContent="คัดลอก",1500)};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done).catch(()=>{});});
 function show(list){
   out.innerHTML=`<div class="msg">เจอ ${list.length} ออเดอร์ค่ะ</div>`+list.map(o=>`<div class="order">
     <div class="ohead"><span class="alias">${esc(o.alias)}</span><span class="when">ส่งฟอร์ม ${esc(o.ts)} น.</span></div>
-    <span class="status ${o.paid?"ok":"wait"}">${o.paid?"ได้รับเงินแล้ว":"รอตรวจสอบยอด"}</span>
+    ${(st=>`<span class="status ${st.c}">${esc(st.t)}</span>`)(stateOf(o))}
     <ul>${o.items.map(i=>`<li>${esc(i.n)}${i.sub?`<small>${esc(i.sub)}</small>`:""}</li>`).join("")}</ul>
     <div class="amt">ยอดที่แจ้งโอน <b>${o.amt.toLocaleString("th-TH",{maximumFractionDigits:2})}</b> บาท</div>
     ${o.req.length?`<div class="meta">${o.req.map(r=>`<span class="chip">${esc(r)}</span>`).join("")}</div>`:""}
+    ${flowHTML(o)}
     <div class="when" style="margin-top:6px">ส่งไปที่รหัสไปรษณีย์ ${esc(o.zip)}</div>
-  </div>`).join("");
+  </div>`).join("")+`<div class="help">ของมีปัญหาติดต่อ <a href="https://m.me/front.soi.book.shop" target="_blank" rel="noopener noreferrer">m.me/front.soi.book.shop</a></div>`;
 }
 async function run(k,btn){
   btn.disabled=true;out.innerHTML=`<div class="msg">กำลังค้นหา…</div>`;

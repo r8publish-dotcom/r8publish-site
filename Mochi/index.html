@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#140726">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23f02585%22/%3E%3Ctext x=%2216%22 y=%2222%22 font-size=%2216%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22sans-serif%22%3ER8%3C/text%3E%3C/svg%3E">
+<title>ฟังเสียงพากย์</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap">
+<style>
+/* หน้าฟังเสียงที่สติกเกอร์ NFC ในหนังสือพาเข้ามา: รายการเสียงให้แตะเลือก + แถบเล่นติดขอบล่าง (โทนเดียวกับหน้าสั่งซื้อ) */
+:root{
+  --ground:#140726; --card:#22103b; --card2:#2c1650; --line:#3d2560; --ink:#f6effd; --muted:#b9a7d3;
+  --pink:#f02585; --pink-soft:#4b1435; --yellow:#ffd23f;
+  --display:"Mitr","IBM Plex Sans Thai",system-ui,sans-serif; --body:"IBM Plex Sans Thai",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55;-webkit-tap-highlight-color:transparent;
+  background-image:radial-gradient(1px 1px at 12% 18%,#fff8 50%,transparent 51%),radial-gradient(1.5px 1.5px at 78% 9%,#ffd23faa 50%,transparent 51%),radial-gradient(1px 1px at 55% 32%,#fff6 50%,transparent 51%),radial-gradient(1px 1px at 88% 58%,#fff7 50%,transparent 51%),radial-gradient(1.5px 1.5px at 22% 72%,#f0258599 50%,transparent 51%),radial-gradient(1px 1px at 65% 88%,#fff5 50%,transparent 51%);background-attachment:fixed}
+.wrap{max-width:560px;margin:0 auto;padding-top:max(24px,env(safe-area-inset-top,0px));padding-bottom:calc(150px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.shop{font-family:var(--display);color:var(--yellow);font-size:14px;letter-spacing:.04em}
+h1{font-family:var(--display);font-weight:600;font-size:clamp(26px,7vw,34px);line-height:1.2;margin:4px 0 6px;text-wrap:balance}
+.lede{color:var(--muted);margin:0 0 20px}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.trk{width:100%;display:flex;align-items:center;gap:12px;text-align:left;font:inherit;color:inherit;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:10px 14px 10px 10px;cursor:pointer}
+.trk:active{transform:scale(.99)}
+.trk.on{border-color:var(--pink);background:linear-gradient(160deg,var(--card2),var(--card))}
+.cov{flex:none;width:60px;height:60px;border-radius:12px;background:var(--pink-soft);display:grid;place-items:center;overflow:hidden;font-family:var(--display);font-size:24px;color:#ffb3d4}
+.cov img{width:100%;height:100%;object-fit:cover;display:block}
+.txt{flex:1;min-width:0}
+.t{font-family:var(--display);font-size:17px;line-height:1.35;overflow-wrap:anywhere}
+.s{font-size:13px;color:var(--muted)}
+.ic{flex:none;width:40px;height:40px;border-radius:50%;background:var(--pink);display:grid;place-items:center}
+.ic svg{width:18px;height:18px;fill:#fff}
+.trk:not(.on) .ic{background:var(--pink-soft)}
+.who{display:inline-block;font-size:14px;background:var(--pink-soft);color:#ffd6e8;border-radius:12px;padding:6px 12px;margin:0 0 16px;line-height:1.45}
+.who b{color:#fff;font-weight:600}
+.msg{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:20px;text-align:center;display:grid;gap:12px;justify-items:center}
+.msg p{margin:0}
+.msg .big{font-family:var(--display);font-size:19px}
+.fb{display:inline-block;font-family:var(--display);font-size:16px;text-decoration:none;color:#fff;background:var(--pink);border-radius:12px;padding:10px 18px}
+.load{color:var(--muted);text-align:center;padding:24px 0}
+.note{font-size:13px;color:var(--muted);margin-top:22px;text-align:center}
+/* แถบเล่น */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#1b0b31f2;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:12px max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.bar-in{max-width:560px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.pp{flex:none;width:52px;height:52px;border:none;border-radius:50%;background:var(--pink);display:grid;place-items:center;cursor:pointer}
+.pp svg{width:22px;height:22px;fill:#fff}
+.pp:disabled{opacity:.4}
+.mid{flex:1;min-width:0}
+.now{font-family:var(--display);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seek{width:100%;margin:6px 0 0;accent-color:var(--pink);height:24px}
+.tm{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.err{color:#ffb3d4;font-size:13px}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="shop" id="shop"></div>
+  <h1 id="title"></h1>
+  <p class="lede" id="lede"></p>
+  <div class="who" id="who" hidden></div>
+  <div class="load" id="load">กำลังเปิด…</div>
+  <div class="msg" id="msg" hidden><p class="big" id="msg-t"></p><p class="s" id="msg-s"></p><a class="fb" id="msg-fb" href="https://facebook.com/front.soi.book.shop" target="_blank" rel="noopener">ทักเพจร้านอาแปะ</a></div>
+  <ul class="list" id="list"></ul>
+  <p class="note" id="note"></p>
+</main>
+
+<div class="bar" id="bar" hidden>
+  <div class="bar-in">
+    <button class="pp" id="pp" type="button" aria-label="เล่น"></button>
+    <div class="mid">
+      <div class="now" id="now"></div>
+      <input class="seek" id="seek" type="range" min="0" max="1000" value="0" step="1" aria-label="ตำแหน่งเสียง">
+      <div class="tm"><span id="cur">0:00</span><span id="dur">0:00</span></div>
+      <div class="err" id="err" hidden>เล่นเสียงนี้ไม่ได้ ลองแตะอีกครั้ง หรือเช็กอินเทอร์เน็ต</div>
+    </div>
+  </div>
+</div>
+
+<audio id="au" preload="none" playsinline></audio>
+
+<script>
+/* ===== ตั้งค่าหน้า: แก้แค่ส่วนนี้ =====
+   เพิ่มเสียง: ใส่ไฟล์ .mp3 ไว้ในโฟลเดอร์ Mochi/audio/ แล้วเพิ่มบรรทัดใน TRACKS
+   title = ชื่อเสียง, who = ใครพากย์ / ฉากไหน (ไม่ใส่ก็ได้), src = ไฟล์เสียง,
+   cover = รูปปกเล็ก (ไม่ใส่ก็ได้ ใส่ไฟล์ไว้ใน Mochi/img/), hide: true = ซ่อนไว้ก่อน
+   สติกเกอร์ทุกแผ่นชี้มาที่ r8publish.com/Mochi/ เปลี่ยนรายการตรงนี้ได้ตลอด ไม่ต้องเขียนสติกเกอร์ใหม่ */
+const PAGE = {
+  shop:  "ร้านอาแปะหน้าปากซอย × เอิ้น",
+  title: "ฟังเสียงพากย์",
+  lede:  "แตะเลือกเสียงที่อยากฟังได้เลย ใส่หูฟังจะฟินกว่านะ",
+  note:  "ตอนนี้เป็นเสียงทดสอบ เสียงพากย์จริงจะมาเร็วๆ นี้",
+  fb:    "https://facebook.com/front.soi.book.shop"
+};
+const TRACKS = [
+  { title: "เสียงเอิ้น (ตัวอย่าง)", who: "เสียงทดสอบ", src: "audio/sample-1.mp3", cover: "" },
+  { title: "เสียงบอม (ตัวอย่าง)",  who: "เสียงทดสอบ", src: "audio/sample-2.mp3", cover: "" },
+  { title: "ฉากพิเศษ (ตัวอย่าง)",  who: "เสียงทดสอบ", src: "audio/sample-3.mp3", cover: "" }
+];
+/* ===== จบส่วนตั้งค่า ===== */
+
+(function(){
+  const $ = id => document.getElementById(id);
+  const PLAY = '<svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg>';
+  const NOTE = '<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M9 17.5V6l11-2.5v11.2a3 3 0 1 1-2-2.8V7.4l-7 1.6v8.7a3 3 0 1 1-2-2.8z"/></svg>';
+  const PAUSE = '<svg viewBox="0 0 24 24"><path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></svg>';
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const fmt = t => { if(!isFinite(t) || t < 0) t = 0; t = Math.floor(t); return Math.floor(t/60) + ":" + String(t%60).padStart(2,"0"); };
+
+  $("shop").textContent = PAGE.shop; $("title").textContent = PAGE.title;
+  $("lede").textContent = PAGE.lede; $("note").textContent = PAGE.note;
+  document.title = PAGE.title;
+
+  const list = TRACKS.filter(t => t && t.src && !t.hide);
+  $("msg-fb").href = PAGE.fb;
+  const K = (new URLSearchParams(location.search).get("k") || "").slice(0, 64);
+  const CK = "mochi-pass-" + K;
+  let TOKEN = "", EXP = 0;
+
+  function who(r){
+    if(!r || r.anon || !r.name) return "";
+    const n = "ลิงก์ของ <b>" + esc(r.name) + "</b> · ";
+    if(r.type === "total") return n + "เหลือ " + r.left + " ครั้ง";
+    if(r.unlimited) return n + (r.started ? "เปิดได้ไม่จำกัดถึง " + esc(r.untilText) : r.days + " วันแรกเปิดได้ไม่จำกัด") + " จากนั้นวันละ " + r.perday + " ครั้ง";
+    return n + "วันนี้เหลือ " + r.leftToday + " ครั้ง (วันละ " + r.perday + " ครั้ง)";
+  }
+  function stop(title, sub){
+    $("load").hidden = true; $("list").hidden = true; $("note").hidden = true;
+    $("msg-t").textContent = title; $("msg-s").textContent = sub || ""; $("msg-s").hidden = !sub; $("msg").hidden = false;
+  }
+  function denied(r){
+    const nm = r && r.name ? "ลิงก์ของ " + r.name : "ลิงก์นี้";
+    if(r.reason === "used") return stop(nm + " ใช้ครบ " + r.total + " ครั้งแล้ว", "ทักเพจร้านอาแปะเพื่อขอลิงก์ใหม่ได้เลย");
+    if(r.reason === "today") return stop("วันนี้" + nm + " เปิดครบ " + r.perday + " ครั้งแล้ว", "พรุ่งนี้มาฟังใหม่ได้นะ หรือทักเพจร้านอาแปะ");
+    if(r.reason === "disabled") return stop("ลิงก์นี้ถูกปิดแล้ว", "ทักเพจร้านอาแปะเพื่อขอลิงก์ใหม่ได้เลย");
+    if(r.reason === "badlink") return stop("ลิงก์นี้ไม่ถูกต้อง", "ลองแตะสติกเกอร์ที่หนังสืออีกครั้ง หรือทักเพจร้านอาแปะขอลิงก์");
+    return stop("แตะสติกเกอร์ที่หนังสือ หรือทักเพจขอลิงก์", "");
+  }
+  function ready(r){
+    TOKEN = r.token; EXP = r.exp;
+    const w = who(r); if(w){ $("who").innerHTML = w; $("who").hidden = false; }
+    $("load").hidden = true; $("list").hidden = false;
+  }
+  $("list").hidden = true;
+  (async function(){
+    try{
+      const c = JSON.parse(localStorage.getItem(CK) || "null");
+      if(c && c.exp > Date.now()/1000 + 120) return ready(c);   /* เปิดซ้ำภายใน 3 ชม. ไม่นับเพิ่ม */
+    }catch(e){}
+    try{
+      const res = await fetch("/api/mochi/open", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ k: K, q: location.search.slice(0, 512) }) });
+      const r = await res.json();
+      if(!r.ok) return denied(r);
+      try{ localStorage.setItem(CK, JSON.stringify(r)); }catch(e){}
+      ready(r);
+    }catch(e){
+      stop("เปิดไม่สำเร็จ", "เช็กอินเทอร์เน็ตแล้วรีเฟรชหน้านี้อีกครั้ง");
+    }
+  })();
+  const au = $("au"), seek = $("seek");
+  let cur = -1, dragging = false;
+
+  $("list").innerHTML = list.map((t, i) =>
+    '<li><button class="trk" type="button" data-i="' + i + '">' +
+      '<span class="cov">' + (t.cover ? '<img src="' + esc(t.cover) + '" alt="" loading="lazy">' : NOTE) + '</span>' +
+      '<span class="txt"><span class="t">' + esc(t.title) + '</span>' + (t.who ? '<br><span class="s">' + esc(t.who) + '</span>' : '') + '</span>' +
+      '<span class="ic">' + PLAY + '</span>' +
+    '</button></li>').join("");
+
+  function paint(){
+    const playing = !au.paused && !au.ended;
+    document.querySelectorAll(".trk").forEach(b => {
+      const on = +b.dataset.i === cur;
+      b.classList.toggle("on", on);
+      b.querySelector(".ic").innerHTML = on && playing ? PAUSE : PLAY;
+      b.setAttribute("aria-pressed", on && playing ? "true" : "false");
+    });
+    $("pp").innerHTML = playing ? PAUSE : PLAY;
+    $("pp").setAttribute("aria-label", playing ? "หยุดชั่วคราว" : "เล่น");
+  }
+
+  function pick(i){
+    const t = list[i]; if(!t) return;
+    $("err").hidden = true;
+    if(EXP && EXP < Date.now()/1000){ try{ localStorage.removeItem(CK); }catch(e){} return stop("เปิดหน้านี้ไว้นานแล้ว", "รีเฟรชหน้านี้เพื่อฟังต่อ"); }
+    if(i === cur){ if(au.paused || au.ended) au.play().catch(fail); else au.pause(); return; }
+    cur = i;
+    au.src = t.src + (t.src.indexOf("?") < 0 ? "?" : "&") + "t=" + encodeURIComponent(TOKEN);          /* ตั้ง src แล้วสั่งเล่นทันทีในจังหวะที่แตะ (iPhone ต้องแบบนี้) */
+    au.play().catch(fail);
+    $("bar").hidden = false;
+    $("now").textContent = t.title;
+    seek.value = 0; $("cur").textContent = "0:00"; $("dur").textContent = "0:00";
+    if("mediaSession" in navigator){
+      try{
+        navigator.mediaSession.metadata = new MediaMetadata({ title: t.title, artist: t.who || PAGE.shop, album: PAGE.title,
+          artwork: t.cover ? [{ src: new URL(t.cover, location.href).href, sizes: "512x512" }] : [] });
+      }catch(e){}
+    }
+    paint();
+  }
+  function fail(e){ if(e && e.name === "AbortError") return; $("err").hidden = false; paint(); }
+
+  $("list").addEventListener("click", e => { const b = e.target.closest(".trk"); if(b) pick(+b.dataset.i); });
+  $("pp").addEventListener("click", () => { if(cur < 0) return pick(0); pick(cur); });
+
+  ["play","playing","pause","ended"].forEach(ev => au.addEventListener(ev, paint));
+  au.addEventListener("error", () => { if(au.getAttribute("src")) fail(); });
+  au.addEventListener("loadedmetadata", () => { $("dur").textContent = fmt(au.duration); });
+  au.addEventListener("timeupdate", () => {
+    if(dragging) return;
+    $("cur").textContent = fmt(au.currentTime);
+    if(isFinite(au.duration) && au.duration > 0) seek.value = Math.round(au.currentTime / au.duration * 1000);
+  });
+  au.addEventListener("ended", () => { seek.value = 1000; });
+  seek.addEventListener("input", () => {
+    dragging = true;
+    if(isFinite(au.duration)) $("cur").textContent = fmt(seek.value / 1000 * au.duration);
+  });
+  seek.addEventListener("change", () => {
+    if(isFinite(au.duration) && au.duration > 0) au.currentTime = seek.value / 1000 * au.duration;
+    dragging = false;
+  });
+
+  if("mediaSession" in navigator){
+    try{
+      navigator.mediaSession.setActionHandler("play", () => au.play().catch(fail));
+      navigator.mediaSession.setActionHandler("pause", () => au.pause());
+      navigator.mediaSession.setActionHandler("previoustrack", () => { if(cur > 0) pick(cur - 1); });
+      navigator.mediaSession.setActionHandler("nexttrack", () => { if(cur < list.length - 1) pick(cur + 1); });
+    }catch(e){}
+  }
+  paint();
+})();
+</script>
+</body>
+</html>

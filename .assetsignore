@@ -6,3 +6,5 @@ README.md
 node_modules
 .wrangler
 tools
+src
+.dev.vars

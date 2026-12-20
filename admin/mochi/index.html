@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>หลังบ้าน ลิงก์ฟังเสียง Mochi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap">
+<style>
+:root{--ground:#140726;--card:#22103b;--card2:#2c1650;--line:#3d2560;--ink:#f6effd;--muted:#b9a7d3;--pink:#f02585;--pink-soft:#4b1435;--yellow:#ffd23f;--ok:#4fd39a;--warn:#ffb547;
+  --display:"Mitr","IBM Plex Sans Thai",system-ui,sans-serif;--body:"IBM Plex Sans Thai",system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:720px;margin:0 auto;padding:max(20px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 60px max(16px,env(safe-area-inset-left,0px))}
+h1{font-family:var(--display);font-weight:600;font-size:26px;margin:0 0 4px}
+h2{font-family:var(--display);font-weight:500;font-size:19px;margin:26px 0 10px}
+.sub{color:var(--muted);font-size:14px;margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:12px}
+label{display:grid;gap:4px;font-size:14px;color:var(--muted)}
+input[type=text],input[type=password],input[type=number]{font:inherit;color:var(--ink);background:var(--ground);border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;width:100%}
+input[type=number]{width:90px}
+.rule{display:grid;gap:8px}
+.rule label{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--ink);font-size:15px}
+button,.btn{font-family:var(--display);font-size:15px;border:none;border-radius:10px;padding:9px 16px;background:var(--pink);color:#fff;cursor:pointer}
+button.ghost{background:none;border:1px solid var(--line);color:var(--ink)}
+button.small{font-size:13px;padding:5px 10px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.out{background:var(--card2);border-radius:10px;padding:10px 12px;word-break:break-all;font-size:14px}
+.err{color:#ffb3d4;font-size:14px}
+.lk{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:4px}
+.lk.off{opacity:.55}
+.lk .n{font-family:var(--display);font-size:17px}
+.lk .m{font-size:13px;color:var(--muted)}
+.lk .st{font-size:13px}
+.ok{color:var(--ok)}.no{color:var(--warn)}
+.list{display:grid;gap:8px}
+.switch{display:flex;align-items:center;gap:10px}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>ลิงก์ฟังเสียง Mochi</h1>
+  <p class="sub">สร้างลิงก์ส่วนตัวให้คนที่ทักเพจมาขอ ดูว่าใช้ไปกี่ครั้ง และปิดลิงก์ที่หลุด</p>
+
+  <section id="login" class="card">
+    <label>รหัสหลังบ้าน<input id="pw" type="password" autocomplete="current-password"></label>
+    <label style="flex-direction:row;display:flex;gap:8px;align-items:center;color:var(--ink)"><input id="remember" type="checkbox" checked> จำไว้ในเครื่องนี้</label>
+    <div class="row"><button id="go" type="button">เข้าสู่หลังบ้าน</button></div>
+    <div class="err" id="login-err" hidden></div>
+  </section>
+
+  <div id="app" hidden>
+    <h2>สร้างลิงก์ใหม่</h2>
+    <div class="card">
+      <label>ชื่อที่จะโชว์บนหน้า (ชื่อเพจหรือชื่อเล่นที่เขาใช้ทักมา ไม่ใช้ชื่อจริงนามสกุล)<input id="name" type="text" maxlength="40" placeholder="เช่น AA"></label>
+      <div class="rule">
+        <label><input type="radio" name="type" value="total" checked> เปิดได้รวม <input id="n" type="number" min="1" value="50"> ครั้ง</label>
+        <label><input type="radio" name="type" value="trial"> เปิดไม่จำกัด <input id="days" type="number" min="1" value="7"> วันแรก (นับจากเปิดครั้งแรก) จากนั้นวันละ <input id="perday" type="number" min="1" value="3"> ครั้ง</label>
+      </div>
+      <div class="row"><button id="create" type="button">สร้างลิงก์</button></div>
+      <div id="made" hidden class="card" style="background:var(--card2)">
+        <div class="out" id="made-url"></div>
+        <div class="row"><button id="copy" type="button" class="small">คัดลอกลิงก์</button><span class="m" id="copied" hidden>คัดลอกแล้ว</span></div>
+      </div>
+      <div class="err" id="create-err" hidden></div>
+    </div>
+
+    <h2>ล็อกหน้า /Mochi/ เปล่า</h2>
+    <div class="card">
+      <div class="switch"><input id="lock" type="checkbox"><label for="lock" style="color:var(--ink);display:inline">ล็อก: เปิด r8publish.com/Mochi/ เปล่าๆ แล้วไม่ได้ฟัง ต้องใช้ลิงก์ส่วนตัวหรือสติกเกอร์</label></div>
+      <div class="sub" style="margin:0">เปิดล็อกเมื่อสติกเกอร์แบบใหม่พร้อมแล้วเท่านั้น ตอนนี้สติกเกอร์ทดสอบยังเป็นลิงก์ธรรมดา ถ้าล็อกจะฟังจากสติกเกอร์ไม่ได้</div>
+    </div>
+
+    <h2>ลิงก์ทั้งหมด <button id="refresh" type="button" class="small ghost">รีเฟรช</button></h2>
+    <div class="list" id="links"></div>
+    <p class="row" style="margin-top:24px"><button id="logout" type="button" class="small ghost">ออกจากระบบในเครื่องนี้</button></p>
+  </div>
+</main>
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const BASE = location.origin + "/Mochi/?k=";
+  let PW = "";
+  try{ PW = localStorage.getItem("mochi-admin") || ""; }catch(e){}
+
+  async function call(act, body){
+    const res = await fetch("/api/mochi/admin/" + act, { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + PW }, body: JSON.stringify(body || {}) });
+    const r = await res.json().catch(() => ({ ok: false, error: "server" }));
+    if(res.status === 401 || res.status === 429 || res.status === 503) throw r;
+    return r;
+  }
+  function errText(e){
+    if(e && e.error === "nosecret") return "ยังไม่ได้ตั้งรหัสหลังบ้านใน Cloudflare (MOCHI_ADMIN)";
+    if(e && e.error === "locked") return "ใส่รหัสผิดหลายครั้ง รอ 15 นาทีแล้วลองใหม่";
+    if(e && e.error === "auth") return "รหัสไม่ถูกต้อง";
+    return "เชื่อมต่อไม่สำเร็จ ลองใหม่อีกครั้ง";
+  }
+  function fmt(ms){ if(!ms) return "-"; return new Date(ms).toLocaleString("th-TH", { timeZone: "Asia/Bangkok", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); }
+  function ruleText(l){ return l.type === "total" ? "รวม " + l.n + " ครั้ง" : "ไม่จำกัด " + l.days + " วันแรก แล้ววันละ " + l.perday + " ครั้ง"; }
+  function stateText(l){
+    const v = l.view;
+    if(l.disabled) return '<span class="no">ปิดแล้ว</span>';
+    if(l.type === "total") return v.left > 0 ? '<span class="ok">เหลือ ' + v.left + ' ครั้ง</span>' : '<span class="no">ใช้ครบแล้ว</span>';
+    if(v.unlimited) return '<span class="ok">' + (v.started ? "ไม่จำกัดถึง " + esc(v.untilText) : "ยังไม่ได้เปิด") + '</span>';
+    return v.leftToday > 0 ? '<span class="ok">วันนี้เหลือ ' + v.leftToday + ' ครั้ง</span>' : '<span class="no">วันนี้ครบแล้ว</span>';
+  }
+  async function load(){
+    const r = await call("list");
+    $("lock").checked = !!r.lock;
+    $("links").innerHTML = r.links.length ? r.links.map(l =>
+      '<div class="lk' + (l.disabled ? " off" : "") + '">' +
+        '<div class="row" style="justify-content:space-between"><span class="n">' + esc(l.name) + '</span><span class="st">' + stateText(l) + '</span></div>' +
+        '<div class="m">' + ruleText(l) + ' · เปิดไปแล้ว ' + l.used + ' ครั้ง · ล่าสุด ' + fmt(l.last_open) + ' · สร้าง ' + fmt(l.created) + '</div>' +
+        '<div class="row"><button type="button" class="small ghost" data-copy="' + esc(l.k) + '">คัดลอกลิงก์</button>' +
+        '<button type="button" class="small ghost" data-k="' + esc(l.k) + '" data-off="' + (l.disabled ? "0" : "1") + '">' + (l.disabled ? "เปิดลิงก์อีกครั้ง" : "ปิดลิงก์นี้") + '</button></div>' +
+      '</div>').join("") : '<div class="sub">ยังไม่มีลิงก์</div>';
+  }
+  async function enter(){
+    $("login-err").hidden = true;
+    try{
+      await call("login");
+      $("login").hidden = true; $("app").hidden = false;
+      await load();
+    }catch(e){
+      $("login").hidden = false; $("app").hidden = true;
+      if(PW){ $("login-err").textContent = errText(e); $("login-err").hidden = false; }
+    }
+  }
+  $("go").addEventListener("click", () => {
+    PW = $("pw").value;
+    try{ if($("remember").checked) localStorage.setItem("mochi-admin", PW); else localStorage.removeItem("mochi-admin"); }catch(e){}
+    enter();
+  });
+  $("pw").addEventListener("keydown", e => { if(e.key === "Enter") $("go").click(); });
+  $("logout").addEventListener("click", () => { try{ localStorage.removeItem("mochi-admin"); }catch(e){} PW = ""; $("pw").value = ""; $("app").hidden = true; $("login").hidden = false; });
+  $("refresh").addEventListener("click", () => load().catch(e => alertErr(e)));
+  function alertErr(e){ $("create-err").textContent = errText(e); $("create-err").hidden = false; }
+
+  $("create").addEventListener("click", async () => {
+    $("create-err").hidden = true; $("made").hidden = true;
+    const type = document.querySelector('input[name=type]:checked').value;
+    const body = { name: $("name").value.trim(), type, n: $("n").value, days: $("days").value, perday: $("perday").value };
+    if(!body.name){ $("create-err").textContent = "ใส่ชื่อก่อนนะ"; $("create-err").hidden = false; return; }
+    try{
+      const r = await call("create", body);
+      if(!r.ok){ $("create-err").textContent = "ตัวเลขกติกาไม่ถูกต้อง"; $("create-err").hidden = false; return; }
+      $("made-url").textContent = BASE + r.k; $("made").hidden = false; $("copied").hidden = true;
+      $("name").value = "";
+      await load();
+    }catch(e){ alertErr(e); }
+  });
+  async function copy(text, flag){
+    try{ await navigator.clipboard.writeText(text); }catch(e){
+      const t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select(); try{ document.execCommand("copy"); }catch(_){} t.remove();
+    }
+    if(flag) flag.hidden = false;
+  }
+  $("copy").addEventListener("click", () => copy($("made-url").textContent, $("copied")));
+  $("links").addEventListener("click", async e => {
+    const c = e.target.closest("[data-copy]");
+    if(c){ await copy(BASE + c.dataset.copy); c.textContent = "คัดลอกแล้ว"; return; }
+    const b = e.target.closest("[data-k]");
+    if(b){ try{ await call("toggle", { k: b.dataset.k, disabled: b.dataset.off === "1" }); await load(); }catch(err){ alertErr(err); } }
+  });
+  $("lock").addEventListener("change", async () => {
+    const want = $("lock").checked;
+    if(want && !confirm("ล็อกแล้ว คนที่เปิด /Mochi/ เปล่าๆ (รวมสติกเกอร์ทดสอบตอนนี้) จะฟังไม่ได้ ต้องใช้ลิงก์ส่วนตัวเท่านั้น ล็อกเลยไหม")){ $("lock").checked = false; return; }
+    try{ await call("lock", { lock: want }); }catch(e){ $("lock").checked = !want; alertErr(e); }
+  });
+  if(PW) enter();
+})();
+</script>
+</body>
+</html>
