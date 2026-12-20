@@ -106,7 +106,7 @@ footer{margin-top:40px;font-size:13px;color:var(--muted);display:flex;justify-co
   <h2>สั่งอะไรได้บ้าง</h2>
   <div class="doors">
     <a class="door" id="door-order" href="preorder/"><span class="k">หนังสือ · แสตนดี้</span><b id="door-order-t">สั่งพรีออเดอร์รอบนี้</b><span id="door-order-s">มังงะ นิยาย อาร์ตบุ๊ก ใส่ตะกร้า คิดค่าส่งให้เอง</span><span class="go">ไปที่ร้าน →</span></a>
-    <a class="door" id="door-regular" href="shop/"><span class="k">พร้อมส่ง</span><b>สั่งรอบปกติ</b><span>หนังสือทุกเล่มของร้าน สั่งได้ทุกเมื่อ เปิดหลังปิดรอบพรี</span><span class="go">ไปที่ร้าน →</span></a>
+    <a class="door" id="door-regular" href="order/"><span class="k">พร้อมส่ง</span><b>สั่งรอบปกติ</b><span>หนังสือทุกเล่มของร้าน สั่งได้ทุกเมื่อ เปิดหลังปิดรอบพรี</span><span class="go">ไปที่ร้าน →</span></a>
     <a class="door" href="check/"><span class="k">สั่งไปแล้ว</span><b>เช็กออเดอร์</b><span>ใส่เบอร์โทรที่กรอกไว้ ดูรายการและสถานะการโอน</span><span class="go">เช็กเลย →</span></a>
     <a class="door" id="ebook" href="ebook/"><span class="k">อ่านในมือถือ · PDF / EPUB</span><b>E-book</b><span>มังงะและนิยายของร้าน จ่ายผ่านพร้อมเพย์ รับไฟล์ทาง Google Drive</span><span class="go">เลือก E-book →</span></a>
     <a class="door" id="door-standee" href="butter-t/"><span class="k">Butter-T</span><b>สั่งแสตนดี้ Butter-T</b><span>แสตนดี้อะคริลิกลายต่างๆ จากเพจ Butter-T</span><span class="go">ดูแสตนดี้ →</span></a>
@@ -116,8 +116,8 @@ footer{margin-top:40px;font-size:13px;color:var(--muted);display:flex;justify-co
 
   <h2 id="event">เจอกันที่งาน</h2>
   <div class="booth">
-    <div class="date"><b>5–6</b><small>ธ.ค. 2569</small></div>
-    <div class="booth-t"><b>Comic Avenue 12</b><div>บูธ N33–34 · ร้านอาแปะหน้าปากซอย</div><div>สั่งพรีแล้วมารับที่บูธไม่ได้นะ รอบพรีส่งทางไปรษณีย์หลังปิดรอบ</div></div>
+    <div class="date"><b>13–14</b><small>มี.ค. 2570</small></div>
+    <div class="booth-t"><b>Comic Square 10 (CQ10)</b><div>Union Hall 1–2 ห้างยูเนี่ยนมอลล์ · 11:00–18:00 น.</div><div>บูธ Xter + ร้านอาแปะหน้าปากซอย และบูธ Butter-T · เลขบูธจะแจ้งที่เพจ</div></div>
   </div>
 
   <h2>ร้านอาแปะคือใคร</h2>
@@ -137,7 +137,7 @@ footer{margin-top:40px;font-size:13px;color:var(--muted);display:flex;justify-co
 
 <script>
 /* เปลี่ยนโหมดหน้าร้านตรงนี้: "preorder" เปิดพรี, "regular" สั่งรอบปกติ, "closed" ยังไม่เปิดรับ */
-const MODE="preorder";
+const MODE="regular";
 const PREORDER_CLOSE=Date.parse("2026-12-16T00:00:00+07:00");
 (function(){
   let m=MODE; if(m==="preorder"&&Date.now()>=PREORDER_CLOSE)m="closed";
@@ -146,8 +146,8 @@ const PREORDER_CLOSE=Date.parse("2026-12-16T00:00:00+07:00");
     st.querySelector("span").textContent="เปิดรับสั่งซื้อรอบปกติ";
     $("sign-h").innerHTML='สั่งหนังสือ <em>ส่งทันที</em>';
     $("sign-p").textContent="หนังสือทุกเล่มของร้านพร้อมส่ง สั่งแล้วแพ็กส่งภายในไม่กี่วัน";
-    $("sign-btn").textContent="ไปที่ร้าน"; $("sign-btn").href="shop/";
-    $("door-order").href="shop/"; $("door-order-t").textContent="สั่งรอบปกติ";
+    $("sign-btn").textContent="ไปที่ร้าน"; $("sign-btn").href="order/";
+    $("door-order").href="order/"; $("door-order-t").textContent="สั่งรอบปกติ";
     $("door-regular").hidden=true;
   } else if(m==="closed"){
     st.classList.add("off"); st.querySelector("span").textContent="ตอนนี้ยังไม่เปิดรับออเดอร์";
