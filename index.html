@@ -36,6 +36,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--yellow);outline-off
 @media (max-width:680px){.sign{grid-template-columns:1fr}}
 .sign-img{background:#0b0418;display:flex;align-items:center;justify-content:center;min-height:180px}
 .sign-img img{width:100%;height:100%;object-fit:cover;display:block}
+.sign.reg{grid-template-columns:1fr}.sign.reg .sign-img{order:2;background:none;min-height:0;gap:12px;padding:0 22px 22px;justify-content:flex-start}.sign.reg .sign-img a{flex:1;max-width:220px;line-height:0}.sign.reg .sign-img img{height:auto;aspect-ratio:3/4;object-fit:cover;object-position:top;border-radius:10px}
 .sign-body{padding:22px;display:flex;flex-direction:column;gap:10px;justify-content:center}
 .status{display:inline-flex;align-items:center;gap:8px;font-family:var(--display);font-size:14px;color:var(--ok)}
 .status i{width:10px;height:10px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px #4fd39a33}
@@ -101,7 +102,6 @@ footer{margin-top:40px;font-size:13px;color:var(--muted);display:flex;justify-co
     </div>
   </section>
 
-  <a class="bonus" href="preorder/"><img src="/preorder/img2/bonus-safe.jpg" alt="ของแถมพิเศษประจำรอบ: ซื้อ ม่านที่ไม่เคยเปิด รับโปสการ์ด นางสุวรรณอัปสร ร่างทอง 1 ใบ · ซื้อ Pink Therapy รับการ์ดเนยจัง SR 1 ใบ · คนที่สั่งมาก่อนหน้าประกาศนี้ก็จะได้ทุกคนเหมือนกัน" width="1600" height="800" loading="lazy"></a>
 
   <h2>สั่งอะไรได้บ้าง</h2>
   <div class="doors">
@@ -143,9 +143,11 @@ const PREORDER_CLOSE=Date.parse("2026-12-16T00:00:00+07:00");
   let m=MODE; if(m==="preorder"&&Date.now()>=PREORDER_CLOSE)m="closed";
   const $=id=>document.getElementById(id), st=$("sign-status");
   if(m==="regular"){
-    st.querySelector("span").textContent="เปิดรับสั่งซื้อรอบปกติ";
-    $("sign-h").innerHTML='สั่งหนังสือ <em>ส่งทันที</em>';
-    $("sign-p").textContent="หนังสือทุกเล่มของร้านพร้อมส่ง สั่งแล้วแพ็กส่งภายในไม่กี่วัน";
+    st.querySelector("span").textContent="เปิดรับสั่งซื้อแล้ว";
+    $("sign-h").innerHTML='รอบไปรษณีย์<em>เปิดแล้ว</em>';
+    $("sign-p").textContent="ของเพิ่งเข้ามีดังนี้ Pink Therapy และ ม่านที่ไม่เคยเปิด";
+    $("sign").classList.add("reg");
+    $("sign-img").parentElement.innerHTML='<a href="order/"><img src="preorder/img/pink.jpg" alt="ปก Pink Therapy"></a><a href="order/"><img src="preorder/img/man.jpg" alt="ปก ม่านที่ไม่เคยเปิด"></a>';
     $("sign-btn").textContent="ไปที่ร้าน"; $("sign-btn").href="order/";
     $("door-order").href="order/"; $("door-order-t").textContent="สั่งรอบปกติ";
     $("door-regular").hidden=true;
