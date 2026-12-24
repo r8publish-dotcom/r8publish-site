@@ -350,6 +350,8 @@ function scard(s){const ps=s.ids.map(id=>(BY[id]||{}).p).filter(Boolean),pmin=Ma
   <div class="pbody"><div class="name">${esc(s.n)}</div>${s.sub?`<div class="sub">${esc(s.sub)}</div>`:""}<div class="sub">${pmin===pmax?`${baht(pmin)} บาท${s.ids.length>1?" / เล่ม":""}`:`${baht(pmin)}–${baht(pmax)} บาท`}</div>
   <div class="vols">${s.ids.map(id=>`<div class="vol"><span>${esc(volName(s,id))}</span>${stepper(id)}</div>`).join("")}</div></div></div>`}
 const ALL=[...BOOKS,...Object.values(HL).flat(),...FEAT], BY=Object.fromEntries(ALL.map(x=>[x.id,x]));
+// a series card whose id is also one of its volumes (Song) must keep the volume number in the order text
+for(const x of ALL)if(x.vols)for(const [vid,vl] of x.vols)if(vid===x.id)BY[vid]={...x,n:x.n+" "+vl};
 const cart={};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const baht=n=>n.toLocaleString("th-TH");
